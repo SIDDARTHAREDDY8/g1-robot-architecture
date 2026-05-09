@@ -205,7 +205,11 @@ function vitePluginStorageProxy(): Plugin {
 
 const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy()];
 
+// GitHub Pages base path — set via env var so local dev still works
+const isGHPages = process.env.GITHUB_PAGES === 'true';
+
 export default defineConfig({
+  base: isGHPages ? '/g1-robot-architecture/' : '/',
   plugins,
   resolve: {
     alias: {
