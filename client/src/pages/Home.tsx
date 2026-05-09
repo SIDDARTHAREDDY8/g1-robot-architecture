@@ -1,325 +1,187 @@
-// =============================================================
-// Home.tsx — Main page for G1 Robot Architecture Explorer
-// Design: Industrial Cyberpunk / Technical Blueprint
-// Colors: #0d1117 bg, #00e5ff AI/cyan, #ffb300 ROS2/amber, #00ff88 server/green
-// Fonts: Space Grotesk (headings), JetBrains Mono (code), Inter (body)
-// =============================================================
+// Plain engineer-style page — white background, system fonts, no glow effects
+// Looks like something you'd put on a personal GitHub Pages site
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { type ArchNode } from "@/lib/architectureData";
 import ArchDiagram from "@/components/ArchDiagram";
 import NodeDetailPanel from "@/components/NodeDetailPanel";
 import LatencyTable from "@/components/LatencyTable";
 import CodeSnippets from "@/components/CodeSnippets";
-import { type ArchNode, LAYER_COLORS, LAYER_LABELS } from "@/lib/architectureData";
-import { Bot, Layers, Clock, Code2, ChevronDown, ExternalLink } from "lucide-react";
-
-const NAV_ITEMS = [
-  { id: "diagram", label: "Architecture", icon: Layers },
-  { id: "latency", label: "Latency Budget", icon: Clock },
-  { id: "code", label: "Code Snippets", icon: Code2 },
-];
-
-const LAYER_LEGEND = (["hardware", "ai", "ros2", "server"] as const).map((l) => ({
-  layer: l,
-  label: LAYER_LABELS[l],
-  color: LAYER_COLORS[l].border,
-}));
 
 export default function Home() {
   const [selectedNode, setSelectedNode] = useState<ArchNode | null>(null);
-  const [activeSection, setActiveSection] = useState("diagram");
-
-  function scrollTo(id: string) {
-    setActiveSection(id);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "oklch(0.09 0.008 240)" }}>
+    <div style={{ maxWidth: 960, margin: "0 auto", padding: "32px 24px", fontFamily: "system-ui, -apple-system, sans-serif", color: "#111", background: "#fff" }}>
 
-      {/* ── Top Nav ──────────────────────────────────────────── */}
-      <header
-        className="sticky top-0 z-50 flex items-center justify-between px-5 py-3"
-        style={{
-          background: "oklch(0.10 0.009 240)",
-          borderBottom: "1px solid oklch(0.18 0.01 240)",
-          backdropFilter: "blur(8px)",
-        }}
-      >
-        <div className="flex items-center gap-3">
-          <div className="p-1.5 rounded" style={{ background: "rgba(0,229,255,0.1)", border: "1px solid rgba(0,229,255,0.3)" }}>
-            <Bot size={18} style={{ color: "#00e5ff" }} />
-          </div>
-          <div>
-            <h1 className="text-sm font-bold leading-none" style={{ fontFamily: "'Space Grotesk', sans-serif", color: "#f1f5f9" }}>
-              Unitree G1 AI Interaction Stack
-            </h1>
-            <p className="text-xs font-mono mt-0.5" style={{ color: "#475569" }}>
-              Stokes Robotics — 2026 Summer Intern Assessment
-            </p>
-          </div>
-        </div>
+      {/* Header */}
+      <div style={{ borderBottom: "2px solid #111", paddingBottom: 16, marginBottom: 28 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0, letterSpacing: "-0.3px" }}>
+          Unitree G1 — AI Interaction Stack
+        </h1>
+        <p style={{ margin: "6px 0 0", fontSize: 14, color: "#555" }}>
+          Stokes Robotics 2026 Summer Intern Assessment &nbsp;·&nbsp; Siddartha Reddy Chinthala
+        </p>
+      </div>
 
-        <nav className="hidden md:flex items-center gap-1">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              onClick={() => scrollTo(id)}
-              className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded transition-all"
-              style={{
-                color: activeSection === id ? "#00e5ff" : "#64748b",
-                background: activeSection === id ? "rgba(0,229,255,0.08)" : "transparent",
-              }}
-            >
-              <Icon size={12} />
-              {label}
-            </button>
-          ))}
-        </nav>
+      {/* Overview */}
+      <section style={{ marginBottom: 36 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 10, borderLeft: "3px solid #333", paddingLeft: 10 }}>
+          Overview
+        </h2>
+        <p style={{ fontSize: 14, lineHeight: 1.7, color: "#333", maxWidth: 760 }}>
+          This page walks through the system design for a Unitree G1 humanoid robot operating in an office or factory.
+          The robot needs to respond to a wake word, answer questions from a knowledge base, guide users to locations,
+          and handle basic safety workflows. Everything runs locally on the onboard Jetson Orin NX — no cloud dependency.
+        </p>
+        <p style={{ fontSize: 14, lineHeight: 1.7, color: "#333", maxWidth: 760, marginTop: 8 }}>
+          Click any node in the diagram below to see the specific technology, implementation notes, and estimated latency for that component.
+        </p>
+      </section>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono px-2 py-1 rounded" style={{ background: "rgba(0,255,136,0.08)", color: "#00ff88", border: "1px solid rgba(0,255,136,0.2)" }}>
-            ● LIVE
-          </span>
-          <span className="text-xs font-mono hidden sm:inline" style={{ color: "#334155" }}>
-            Siddartha Reddy Chinthala
-          </span>
-        </div>
-      </header>
+      {/* Architecture Diagram */}
+      <section style={{ marginBottom: 40 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12, borderLeft: "3px solid #333", paddingLeft: 10 }}>
+          System Architecture
+        </h2>
 
-      {/* ── Hero ─────────────────────────────────────────────── */}
-      <section className="px-5 pt-8 pb-6">
-        <div className="max-w-5xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-xs font-mono px-2 py-0.5 rounded" style={{ background: "rgba(0,229,255,0.08)", color: "#00e5ff", border: "1px solid rgba(0,229,255,0.2)" }}>
-                SYSTEM DESIGN
-              </span>
-              <span className="text-xs font-mono" style={{ color: "#334155" }}>// office + factory deployment</span>
+        <div style={{ border: "1px solid #ddd", borderRadius: 4, background: "#fafafa", padding: "12px 8px" }}>
+          <div style={{ display: "flex", gap: 0 }}>
+            <div style={{ flex: selectedNode ? "0 0 62%" : "1 1 100%", transition: "flex 0.2s" }}>
+              <ArchDiagram onNodeSelect={setSelectedNode} selectedNodeId={selectedNode?.id ?? null} />
             </div>
-            <h2 className="text-2xl md:text-3xl font-bold mb-2 leading-tight" style={{ fontFamily: "'Space Grotesk', sans-serif", color: "#f1f5f9" }}>
-              AI Interaction Stack for the{" "}
-              <span style={{ color: "#00e5ff" }} className="text-glow-cyan">Unitree G1</span>{" "}
-              Humanoid Robot
-            </h2>
-            <p className="text-sm max-w-2xl" style={{ color: "#94a3b8", fontFamily: "'Inter', sans-serif", lineHeight: 1.7 }}>
-              A complete end-to-end architecture covering wake word detection, speech-to-text, local LLM inference with RAG, text-to-speech, ROS2 navigation, and safety-critical emergency stop — all running on the onboard NVIDIA Jetson Orin NX with no cloud dependency.
-            </p>
-          </motion.div>
-
-          {/* Layer legend */}
-          <div className="flex flex-wrap gap-2 mt-4">
-            {LAYER_LEGEND.map(({ layer, label, color }) => (
-              <div key={layer} className="flex items-center gap-1.5 text-xs font-mono px-2 py-1 rounded"
-                style={{ background: LAYER_COLORS[layer].bg, border: `1px solid ${color}`, color }}>
-                <div className="w-2 h-2 rounded-sm" style={{ background: color }} />
-                {label.split(" (")[0]}
+            {selectedNode && (
+              <div style={{ flex: "0 0 38%", borderLeft: "1px solid #ddd" }}>
+                <NodeDetailPanel node={selectedNode} onClose={() => setSelectedNode(null)} />
               </div>
-            ))}
+            )}
           </div>
+          {!selectedNode && (
+            <p style={{ fontSize: 12, color: "#888", margin: "8px 0 0 8px" }}>
+              ↑ Click any node to inspect implementation details
+            </p>
+          )}
         </div>
       </section>
 
-      {/* ── Main Content ─────────────────────────────────────── */}
-      <main className="flex-1 px-5 pb-12">
-        <div className="max-w-5xl mx-auto space-y-10">
+      {/* Written explanation */}
+      <section style={{ marginBottom: 40 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 14, borderLeft: "3px solid #333", paddingLeft: 10 }}>
+          How It Works
+        </h2>
 
-          {/* ── Architecture Diagram ── */}
-          <section id="diagram">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-1 h-5 rounded" style={{ background: "#00e5ff" }} />
-              <h2 className="text-base font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif", color: "#f1f5f9" }}>
-                System Architecture
-              </h2>
-              <span className="text-xs font-mono" style={{ color: "#334155" }}>
-                // click any node to inspect
-              </span>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+          {[
+            {
+              title: "Wake word → STT",
+              body: `Porcupine listens always-on on CPU (<5% load) for "Hey G1." Once triggered, Silero VAD segments the speech and drops silence before passing the audio to faster-whisper (small.en, int8 quantized). On the Jetson Orin NX this runs at ~4x realtime — a 3-second sentence transcribes in under a second. I chose small.en over medium deliberately: only ~3–5% WER difference for clear speech, but 3x faster.`
+            },
+            {
+              title: "LLM + RAG",
+              body: `The transcript goes to a LangChain ReAct agent that classifies intent (Q&A vs navigation vs unknown). For Q&A it retrieves the top-3 relevant chunks from a local Qdrant vector DB (all-MiniLM-L6-v2 embeddings), then passes context + query to Llama 3.1 8B (Q4_K_M via llama.cpp, 35 layers on GPU, ~6.5 GB VRAM). Tokens stream directly into Piper TTS so the robot starts speaking before the full response is generated.`
+            },
+            {
+              title: "Navigation",
+              body: `Navigation requests get resolved to a named waypoint from the local server, then sent as a ROS2 NavigateToPose action to Nav2. Nav2 uses SLAM Toolbox for live mapping and DWB for local obstacle avoidance, publishing /cmd_vel to the Unitree SDK2 locomotion controller. The AI layer never touches the SDK directly — it only speaks ROS2 actions, which keeps the two layers decoupled.`
+            },
+            {
+              title: "Safety & Failure Handling",
+              body: `A dedicated Emergency Stop node subscribes to /lidar/points at 10 Hz and publishes directly to the locomotion controller if anything enters 0.5m — bypassing Nav2 entirely for faster response. On the AI side, if the RAG agent's retrieval confidence is below threshold it falls back to a canned response rather than hallucinating. Nav2 path failures also route to TTS so the user is told verbally.`
+            },
+          ].map(({ title, body }) => (
+            <div key={title} style={{ borderTop: "2px solid #e0e0e0", paddingTop: 12 }}>
+              <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: "#111" }}>{title}</h3>
+              <p style={{ fontSize: 13, lineHeight: 1.7, color: "#444", margin: 0 }}>{body}</p>
             </div>
-
-            <div
-              className="rounded-lg overflow-hidden"
-              style={{ background: "oklch(0.105 0.009 240)", border: "1px solid oklch(0.20 0.01 240)" }}
-            >
-              <div className={`flex ${selectedNode ? "divide-x" : ""}`} style={{ borderColor: "oklch(0.20 0.01 240)" }}>
-                {/* Diagram */}
-                <div className={`${selectedNode ? "w-2/3" : "w-full"} p-4 transition-all duration-300`}>
-                  <ArchDiagram
-                    onNodeSelect={setSelectedNode}
-                    selectedNodeId={selectedNode?.id ?? null}
-                  />
-                </div>
-
-                {/* Detail panel */}
-                {selectedNode && (
-                  <div className="w-1/3" style={{ minWidth: 260 }}>
-                    <NodeDetailPanel node={selectedNode} onClose={() => setSelectedNode(null)} />
-                  </div>
-                )}
-              </div>
-
-              {/* Hint */}
-              {!selectedNode && (
-                <div className="px-4 pb-3 flex items-center gap-2">
-                  <ChevronDown size={12} style={{ color: "#334155" }} />
-                  <span className="text-xs font-mono" style={{ color: "#334155" }}>
-                    Hover over edges to see data labels · Click a node to inspect its implementation details
-                  </span>
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* ── Written Explanation ── */}
-          <section>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-1 h-5 rounded" style={{ background: "#a78bfa" }} />
-              <h2 className="text-base font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif", color: "#f1f5f9" }}>
-                Design Rationale
-              </h2>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-3">
-              {[
-                {
-                  title: "Audio → LLM Pipeline",
-                  color: "#00e5ff",
-                  body: "The pipeline is designed as a cascade of increasingly heavy models. Porcupine (wake word) runs on CPU at <5% load, acting as a gate. Only after a wake word is detected does the heavier Silero VAD and then Whisper STT activate. This prevents the GPU from being monopolized by audio processing. Whisper small.en (int8 quantized via CTranslate2) achieves ~4x realtime on the Jetson Orin, keeping STT latency under 700ms for typical utterances. The LLM output streams token-by-token directly into Piper TTS, so the robot begins speaking before the full response is generated — reducing perceived latency by ~40%.",
-                },
-                {
-                  title: "Navigation & ROS2 Integration",
-                  color: "#ffb300",
-                  body: "Navigation requests are resolved by the RAG agent, which maps natural language (\"take me to the break room\") to a named waypoint stored on the local server. The waypoint is sent as a ROS2 NavigateToPose action goal to Nav2. Nav2 uses SLAM Toolbox for live mapping and a DWB local planner for dynamic obstacle avoidance. The Unitree SDK2 bridges ROS2 to the G1's proprietary locomotion controller via CycloneDDS. This keeps the AI stack decoupled from the hardware — the RAG agent only speaks ROS2, not Unitree SDK directly.",
-                },
-                {
-                  title: "Safety & Failure Handling",
-                  color: "#ff4444",
-                  body: "Safety is a first-class concern. A dedicated Emergency Stop ROS2 node monitors the LiDAR point cloud at 10 Hz and publishes an E-Stop signal if any obstacle enters a 0.5m radius. This signal bypasses Nav2 entirely and goes directly to the locomotion controller — ensuring the robot halts within one LiDAR cycle (~100ms). The system also fails gracefully at the AI level: if the RAG agent cannot find relevant information or the LLM produces a low-confidence response, it routes to a predefined fallback TTS response rather than hallucinating. Nav2 failures similarly trigger verbal alerts.",
-                },
-              ].map(({ title, color, body }) => (
-                <div key={title} className="rounded-lg p-4"
-                  style={{ background: "oklch(0.12 0.009 240)", border: "1px solid oklch(0.20 0.01 240)", borderTop: `2px solid ${color}` }}>
-                  <h3 className="text-sm font-bold mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif", color }}>
-                    {title}
-                  </h3>
-                  <p className="text-xs leading-relaxed" style={{ color: "#94a3b8", fontFamily: "'Inter', sans-serif" }}>
-                    {body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* ── Latency Budget ── */}
-          <section id="latency"
-            className="rounded-lg p-5"
-            style={{ background: "oklch(0.105 0.009 240)", border: "1px solid oklch(0.20 0.01 240)" }}>
-            <LatencyTable />
-          </section>
-
-          {/* ── Code Snippets ── */}
-          <section id="code"
-            className="rounded-lg p-5"
-            style={{ background: "oklch(0.105 0.009 240)", border: "1px solid oklch(0.20 0.01 240)" }}>
-            <CodeSnippets />
-          </section>
-
-          {/* ── Bonus: Local LLM + ROS2 Details ── */}
-          <section>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-1 h-5 rounded" style={{ background: "#00ff88" }} />
-              <h2 className="text-base font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif", color: "#f1f5f9" }}>
-                Bonus: Engineering Depth
-              </h2>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-3">
-              {[
-                {
-                  title: "Local LLM Deployment & GPU/CUDA Inference",
-                  color: "#00e5ff",
-                  items: [
-                    "Llama 3.1 8B with Q4_K_M quantization via llama.cpp — fits in 6.5 GB VRAM",
-                    "CUDA acceleration on Jetson Orin NX (157 TOPS, 16 GB unified memory)",
-                    "n_gpu_layers=35 offloads most transformer layers to GPU; CPU handles embeddings",
-                    "System prompt enforces: robot persona, brevity (<2 sentences), safety refusals",
-                    "Fallback: if LLM load >85% for >5s, route to pre-cached FAQ responses",
-                  ],
-                },
-                {
-                  title: "ROS2 Messaging Architecture",
-                  color: "#ffb300",
-                  items: [
-                    "Unitree SDK2 uses CycloneDDS — same DDS as ROS2 Humble, enabling direct topic bridging",
-                    "High-frequency sensor data uses ROS2 Topics (fire-and-forget, no acknowledgment)",
-                    "Long-running tasks (navigation) use ROS2 Actions (goal → feedback → result)",
-                    "Safety signals use ROS2 Topics with QoS: BEST_EFFORT + VOLATILE for minimum latency",
-                    "AI ↔ ROS2 bridge runs as a ROS2 node in the same DDS domain (domain_id=0)",
-                  ],
-                },
-                {
-                  title: "Latency Optimization Strategies",
-                  color: "#a78bfa",
-                  items: [
-                    "Streaming LLM → TTS: Piper begins synthesis on first sentence boundary (~50ms)",
-                    "Whisper small.en chosen over medium/large for 3x speed gain with minimal accuracy loss",
-                    "Qdrant vector search: HNSW index with ef=64 gives <50ms retrieval at 10k chunks",
-                    "Wake word runs on CPU — GPU stays idle until STT is triggered (saves ~300ms warmup)",
-                    "Nav2 pre-loads known floor map on startup — no SLAM cold-start delay",
-                  ],
-                },
-                {
-                  title: "Why No Cloud?",
-                  color: "#00ff88",
-                  items: [
-                    "Factory/office environments often have restricted or unreliable internet",
-                    "Cloud STT/LLM adds 200–800ms network round-trip latency",
-                    "Data privacy: conversations and floor maps stay on-device",
-                    "Offline resilience: robot continues operating during network outages",
-                    "Cost: no per-query API fees for a continuously operating robot",
-                  ],
-                },
-              ].map(({ title, color, items }) => (
-                <div key={title} className="rounded-lg p-4"
-                  style={{ background: "oklch(0.12 0.009 240)", border: "1px solid oklch(0.20 0.01 240)" }}>
-                  <h3 className="text-sm font-bold mb-3 flex items-center gap-2"
-                    style={{ fontFamily: "'Space Grotesk', sans-serif", color }}>
-                    <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: color }} />
-                    {title}
-                  </h3>
-                  <ul className="space-y-1.5">
-                    {items.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2 text-xs"
-                        style={{ color: "#94a3b8", fontFamily: "'Inter', sans-serif" }}>
-                        <span className="font-mono flex-shrink-0 mt-0.5" style={{ color }}>›</span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-
+          ))}
         </div>
-      </main>
+      </section>
 
-      {/* ── Footer ───────────────────────────────────────────── */}
-      <footer
-        className="px-5 py-4 flex items-center justify-between"
-        style={{ borderTop: "1px solid oklch(0.16 0.01 240)" }}
-      >
-        <span className="text-xs font-mono" style={{ color: "#334155" }}>
-          Siddartha Reddy Chinthala · Stokes Robotics 2026 Summer Intern Assessment
-        </span>
-        <span className="text-xs font-mono" style={{ color: "#334155" }}>
-          Unitree G1 EDU · Jetson Orin NX · ROS2 Humble
-        </span>
-      </footer>
+      {/* Latency table */}
+      <section style={{ marginBottom: 40 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12, borderLeft: "3px solid #333", paddingLeft: 10 }}>
+          Latency Budget
+        </h2>
+        <LatencyTable />
+      </section>
+
+      {/* Code snippets */}
+      <section style={{ marginBottom: 40 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12, borderLeft: "3px solid #333", paddingLeft: 10 }}>
+          Key Code Snippets
+        </h2>
+        <p style={{ fontSize: 13, color: "#555", marginBottom: 14, lineHeight: 1.6 }}>
+          Three of the most critical pieces of the system — the safety node, the RAG router, and the voice bridge.
+          These are the parts I'd want to prototype first on real hardware.
+        </p>
+        <CodeSnippets />
+      </section>
+
+      {/* Bonus notes */}
+      <section style={{ marginBottom: 40 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12, borderLeft: "3px solid #333", paddingLeft: 10 }}>
+          Additional Notes
+        </h2>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+          {[
+            {
+              title: "Why local-only?",
+              points: [
+                "Factory/office networks are often restricted or unreliable",
+                "Cloud APIs add 200–500ms network latency on top of inference",
+                "Privacy: conversations about internal procedures shouldn't leave the building",
+                "Cost: 200+ interactions/day adds up fast with per-query pricing",
+                "Offline resilience: robot keeps working if the network goes down",
+              ]
+            },
+            {
+              title: "ROS2 messaging decisions",
+              points: [
+                "Unitree SDK2 uses CycloneDDS — same as ROS2 Humble, so no bridge needed",
+                "Sensor topics use BEST_EFFORT QoS (dropping a frame is fine)",
+                "E-stop uses BEST_EFFORT + VOLATILE to avoid delivering stale stop commands",
+                "Navigation uses ROS2 Actions for cancellation and feedback support",
+                "AI pipeline runs as a ROS2 node in domain_id=0 — same domain as base controller",
+              ]
+            },
+            {
+              title: "LLM deployment details",
+              points: [
+                "Llama 3.1 8B Q4_K_M: ~6.5 GB VRAM, fits on Jetson Orin NX 16GB",
+                "n_gpu_layers=35 offloads transformer layers; CPU handles embeddings",
+                "System prompt enforces: short answers, safety refusals, robot persona",
+                "If GPU load >85% for >5s, fall back to pre-cached FAQ responses",
+                "~15–25 tokens/sec on Jetson Orin NX — acceptable for TTS streaming",
+              ]
+            },
+            {
+              title: "What I'd test first",
+              points: [
+                "Wake word false-accept rate in actual factory noise conditions",
+                "STT accuracy with non-native English speakers (common in factories)",
+                "Nav2 performance with the G1's specific footprint and gait",
+                "LLM response quality on domain-specific Q&A before deploying KB",
+                "E-stop latency under real LiDAR load (not just synthetic tests)",
+              ]
+            },
+          ].map(({ title, points }) => (
+            <div key={title} style={{ borderTop: "2px solid #e0e0e0", paddingTop: 12 }}>
+              <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: "#111" }}>{title}</h3>
+              <ul style={{ margin: 0, paddingLeft: 18 }}>
+                {points.map((p, i) => (
+                  <li key={i} style={{ fontSize: 13, lineHeight: 1.65, color: "#444", marginBottom: 3 }}>{p}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Footer */}
+      <div style={{ borderTop: "1px solid #ddd", paddingTop: 16, fontSize: 12, color: "#888" }}>
+        Siddartha Reddy Chinthala &nbsp;·&nbsp; Stokes Robotics 2026 Summer Intern Assessment &nbsp;·&nbsp; Unitree G1 EDU · ROS2 Humble · Jetson Orin NX
+      </div>
+
     </div>
   );
 }

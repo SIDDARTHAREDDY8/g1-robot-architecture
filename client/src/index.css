@@ -1,11 +1,4 @@
-/* =============================================================
-   DESIGN SYSTEM: Industrial Cyberpunk / Technical Blueprint
-   - Dark charcoal base (#0d1117)
-   - Electric cyan (#00e5ff) for active/AI layer
-   - Amber (#ffb300) for safety/warning layer
-   - Slate (#94a3b8) for secondary text
-   - JetBrains Mono for code, Space Grotesk for headings
-   ============================================================= */
+/* Plain engineer-style — white background, system fonts, no fancy effects */
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -49,52 +42,42 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-
-  /* Custom cyberpunk tokens */
-  --color-cyber-cyan: #00e5ff;
-  --color-cyber-amber: #ffb300;
-  --color-cyber-green: #00ff88;
-  --color-cyber-red: #ff4444;
-  --color-layer-hardware: #1e3a5f;
-  --color-layer-ros2: #3d2b00;
-  --color-layer-ai: #1a1a3e;
-  --color-layer-server: #1a3a1a;
 }
 
 :root {
-  --radius: 0.4rem;
-  --background: oklch(0.09 0.008 240);
-  --foreground: oklch(0.92 0.005 240);
-  --card: oklch(0.12 0.01 240);
-  --card-foreground: oklch(0.92 0.005 240);
-  --popover: oklch(0.12 0.01 240);
-  --popover-foreground: oklch(0.92 0.005 240);
-  --primary: oklch(0.85 0.18 195);
-  --primary-foreground: oklch(0.09 0.008 240);
-  --secondary: oklch(0.16 0.01 240);
-  --secondary-foreground: oklch(0.75 0.01 240);
-  --muted: oklch(0.14 0.008 240);
-  --muted-foreground: oklch(0.55 0.015 240);
-  --accent: oklch(0.75 0.15 60);
-  --accent-foreground: oklch(0.09 0.008 240);
-  --destructive: oklch(0.65 0.22 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.22 0.01 240);
-  --input: oklch(0.18 0.01 240);
-  --ring: oklch(0.85 0.18 195);
-  --chart-1: oklch(0.85 0.18 195);
-  --chart-2: oklch(0.75 0.15 60);
-  --chart-3: oklch(0.7 0.2 140);
-  --chart-4: oklch(0.65 0.22 25);
-  --chart-5: oklch(0.6 0.15 280);
-  --sidebar: oklch(0.11 0.009 240);
-  --sidebar-foreground: oklch(0.85 0.005 240);
-  --sidebar-primary: oklch(0.85 0.18 195);
-  --sidebar-primary-foreground: oklch(0.09 0.008 240);
-  --sidebar-accent: oklch(0.16 0.01 240);
-  --sidebar-accent-foreground: oklch(0.85 0.005 240);
-  --sidebar-border: oklch(0.22 0.01 240);
-  --sidebar-ring: oklch(0.85 0.18 195);
+  --radius: 0.25rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.1 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.1 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.1 0 0);
+  --primary: oklch(0.2 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0 0);
+  --secondary-foreground: oklch(0.2 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.96 0 0);
+  --accent-foreground: oklch(0.1 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.88 0 0);
+  --input: oklch(0.88 0 0);
+  --ring: oklch(0.5 0 0);
+  --chart-1: oklch(0.4 0 0);
+  --chart-2: oklch(0.5 0 0);
+  --chart-3: oklch(0.6 0 0);
+  --chart-4: oklch(0.7 0 0);
+  --chart-5: oklch(0.8 0 0);
+  --sidebar: oklch(0.98 0 0);
+  --sidebar-foreground: oklch(0.1 0 0);
+  --sidebar-primary: oklch(0.2 0 0);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.96 0 0);
+  --sidebar-accent-foreground: oklch(0.1 0 0);
+  --sidebar-border: oklch(0.88 0 0);
+  --sidebar-ring: oklch(0.5 0 0);
 }
 
 @layer base {
@@ -103,17 +86,15 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
   }
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
+  code, pre {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.85em;
   }
-  code, pre, .mono {
-    font-family: 'JetBrains Mono', monospace;
-  }
-  button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]),
-  a[href] {
+  button:not(:disabled), a[href] {
     @apply cursor-pointer;
   }
 }
@@ -125,77 +106,29 @@
     margin-right: auto;
     padding-left: 1rem;
     padding-right: 1rem;
+    max-width: 1000px;
   }
   .flex {
     min-height: 0;
     min-width: 0;
   }
-  @media (min-width: 640px) {
-    .container { padding-left: 1.5rem; padding-right: 1.5rem; }
-  }
-  @media (min-width: 1024px) {
-    .container { padding-left: 2rem; padding-right: 2rem; max-width: 1400px; }
-  }
 }
 
-/* Cyberpunk glow effects */
-.glow-cyan {
-  box-shadow: 0 0 8px rgba(0, 229, 255, 0.4), 0 0 20px rgba(0, 229, 255, 0.15);
-}
-.glow-amber {
-  box-shadow: 0 0 8px rgba(255, 179, 0, 0.4), 0 0 20px rgba(255, 179, 0, 0.15);
-}
-.glow-green {
-  box-shadow: 0 0 8px rgba(0, 255, 136, 0.4), 0 0 20px rgba(0, 255, 136, 0.15);
-}
-.text-glow-cyan {
-  text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
-}
-.text-glow-amber {
-  text-shadow: 0 0 10px rgba(255, 179, 0, 0.6);
-}
-
-/* Animated data flow line */
-@keyframes flow {
-  0% { stroke-dashoffset: 20; }
-  100% { stroke-dashoffset: 0; }
-}
-.flow-line {
-  stroke-dasharray: 6 4;
-  animation: flow 0.8s linear infinite;
-}
-
-/* Pulse animation for active nodes */
-@keyframes nodePulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
-}
-.node-pulse {
-  animation: nodePulse 2s ease-in-out infinite;
-}
-
-/* Scan line effect */
-@keyframes scanline {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100vh); }
-}
-
-/* Code block styling */
+/* Code block — plain monospace style */
 .code-block {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.78rem;
-  line-height: 1.6;
-  background: oklch(0.07 0.005 240);
-  border: 1px solid oklch(0.22 0.01 240);
-  border-left: 3px solid #00e5ff;
-  border-radius: 4px;
-  padding: 1rem 1.25rem;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  background: #f6f8fa;
+  border: 1px solid #d0d7de;
+  border-radius: 3px;
+  padding: 14px 16px;
   overflow-x: auto;
   white-space: pre;
+  color: #24292f;
 }
 
-/* Scrollbar styling */
+/* Scrollbar — minimal */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: oklch(0.09 0.008 240); }
-::-webkit-scrollbar-thumb { background: oklch(0.3 0.01 240); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: oklch(0.4 0.01 240); }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }

@@ -1,34 +1,9 @@
-// =============================================================
-// CodeSnippets.tsx — Tabbed code snippet viewer
-// Design: Industrial Cyberpunk / Technical Blueprint
-// =============================================================
+// Plain code snippet viewer — GitHub light style, no fancy effects
 
 import { useState } from "react";
 import { codeSnippets } from "@/lib/architectureData";
-import { Copy, Check } from "lucide-react";
 
-function highlight(code: string): string {
-  // Very lightweight keyword highlighting via HTML
-  return code
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    // Keywords
-    .replace(/\b(import|from|def|class|return|if|else|elif|for|in|not|and|or|True|False|None|async|await|with|as|pass|raise|try|except|finally|yield|lambda|global|nonlocal|del|assert)\b/g,
-      '<span style="color:#c792ea">$1</span>')
-    // Built-ins / types
-    .replace(/\b(str|int|float|bool|list|dict|set|tuple|None|self|super|print|len|range|type|isinstance|hasattr|getattr|setattr)\b/g,
-      '<span style="color:#82aaff">$1</span>')
-    // Strings (single/double quoted, simple)
-    .replace(/(&#39;[^&#39;]*&#39;|&quot;[^&quot;]*&quot;|'[^']*'|"[^"]*")/g,
-      '<span style="color:#c3e88d">$1</span>')
-    // Numbers
-    .replace(/\b(\d+\.?\d*)\b/g, '<span style="color:#f78c6c">$1</span>')
-    // Comments
-    .replace(/(#[^\n]*)/g, '<span style="color:#546e7a;font-style:italic">$1</span>')
-    // Decorators
-    .replace(/(@\w+)/g, '<span style="color:#ffcb6b">$1</span>')
-    // Function/class names after def/class
-    .replace(/\b(def|class)\s+(\w+)/g, '<span style="color:#c792ea">$1</span> <span style="color:#82aaff">$2</span>');
-}
+
 
 export default function CodeSnippets() {
   const [activeId, setActiveId] = useState(codeSnippets[0].id);
@@ -39,73 +14,58 @@ export default function CodeSnippets() {
   function handleCopy() {
     navigator.clipboard.writeText(active.code);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    setTimeout(() => setCopied(false), 1500);
   }
 
   return (
-    <div className="w-full">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-1 h-5 rounded" style={{ background: "#ffb300" }} />
-        <h2 className="text-base font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif", color: "#f1f5f9" }}>
-          Implementation Snippets
-        </h2>
-        <span className="text-xs font-mono px-2 py-0.5 rounded border border-amber-800 text-amber-400 bg-amber-950/40">
-          Python / ROS2
-        </span>
-      </div>
-
+    <div>
       {/* Tabs */}
-      <div className="flex gap-1 mb-3 flex-wrap">
+      <div style={{ display: "flex", gap: 4, marginBottom: 12, flexWrap: "wrap" }}>
         {codeSnippets.map((s) => (
-          <button
-            key={s.id}
-            onClick={() => setActiveId(s.id)}
-            className="text-xs font-mono px-3 py-1.5 rounded transition-all"
+          <button key={s.id} onClick={() => setActiveId(s.id)}
             style={{
-              background: activeId === s.id ? "rgba(0,229,255,0.12)" : "oklch(0.13 0.009 240)",
-              color: activeId === s.id ? "#00e5ff" : "#64748b",
-              border: `1px solid ${activeId === s.id ? "#00e5ff" : "oklch(0.20 0.01 240)"}`,
-            }}
-          >
+              fontSize: 12,
+              fontFamily: "system-ui, sans-serif",
+              padding: "4px 12px",
+              border: "1px solid #d0d7de",
+              borderRadius: 3,
+              background: activeId === s.id ? "#0969da" : "#f6f8fa",
+              color: activeId === s.id ? "#fff" : "#24292f",
+              cursor: "pointer",
+            }}>
             {s.title.split(" (")[0]}
           </button>
         ))}
       </div>
 
       {/* Description */}
-      <p className="text-sm mb-3" style={{ color: "#94a3b8", fontFamily: "'Inter', sans-serif" }}>
+      <p style={{ fontSize: 13, color: "#555", marginBottom: 10, lineHeight: 1.6 }}>
         {active.description}
       </p>
 
       {/* Code block */}
-      <div className="relative rounded" style={{ background: "oklch(0.07 0.005 240)", border: "1px solid oklch(0.20 0.01 240)", borderLeft: "3px solid #00e5ff" }}>
+      <div style={{ border: "1px solid #d0d7de", borderRadius: 4, overflow: "hidden" }}>
         {/* Top bar */}
-        <div className="flex items-center justify-between px-4 py-2" style={{ borderBottom: "1px solid oklch(0.15 0.008 240)" }}>
-          <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
-            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/60" />
-            <div className="w-2.5 h-2.5 rounded-full bg-green-500/60" />
-            <span className="text-xs font-mono ml-2" style={{ color: "#475569" }}>
-              {active.id}.py
-            </span>
-          </div>
-          <button
-            onClick={handleCopy}
-            className="flex items-center gap-1.5 text-xs font-mono px-2 py-1 rounded transition-all hover:bg-white/5"
-            style={{ color: copied ? "#00ff88" : "#475569" }}
-          >
-            {copied ? <Check size={12} /> : <Copy size={12} />}
-            {copied ? "copied" : "copy"}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 14px", background: "#f6f8fa", borderBottom: "1px solid #d0d7de" }}>
+          <span style={{ fontSize: 12, fontFamily: "monospace", color: "#555" }}>{active.id}.py</span>
+          <button onClick={handleCopy}
+            style={{ fontSize: 11, fontFamily: "system-ui, sans-serif", padding: "2px 8px", border: "1px solid #d0d7de", borderRadius: 3, background: "#fff", color: copied ? "#1a7f37" : "#555", cursor: "pointer" }}>
+            {copied ? "✓ Copied" : "Copy"}
           </button>
         </div>
 
         {/* Code */}
-        <div className="overflow-x-auto">
-          <pre
-            className="p-4 text-xs leading-relaxed"
-            style={{ fontFamily: "'JetBrains Mono', monospace", color: "#cdd9e5", margin: 0 }}
-            dangerouslySetInnerHTML={{ __html: highlight(active.code) }}
-          />
+        <div style={{ overflowX: "auto" }}>
+          <pre style={{
+            margin: 0,
+            padding: "14px 16px",
+            fontSize: 12.5,
+            lineHeight: 1.55,
+            fontFamily: '"SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace',
+            background: "#fff",
+            color: "#24292f",
+          }}
+          >{active.code}</pre>
         </div>
       </div>
     </div>
