@@ -177,6 +177,65 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Tools I've used */}
+      <section style={{ marginBottom: 40 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 14, borderLeft: "3px solid #333", paddingLeft: 10 }}>
+          Tools I've actually used that are relevant here
+        </h2>
+        <p style={{ fontSize: 13, color: "#444", marginBottom: 14, lineHeight: 1.7, maxWidth: 760 }}>
+          The assessment asked to reference technologies I've actually worked with, so here's where my prior experience directly informed the design choices above.
+        </p>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, fontFamily: "system-ui, sans-serif" }}>
+          <thead>
+            <tr style={{ borderBottom: "2px solid #333" }}>
+              <th style={{ textAlign: "left", padding: "6px 12px", fontWeight: 700, color: "#111", width: "22%" }}>Tool / Technology</th>
+              <th style={{ textAlign: "left", padding: "6px 12px", fontWeight: 700, color: "#111" }}>How I've used it — and how it connects to this design</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              [
+                "ROS2 (Humble)",
+                "Used in robotics coursework — ran Nav2 on TurtleBot3 in Gazebo and on hardware. That's where I learned the Nav2 action server interface, lifecycle nodes, and how much costmap tuning matters in practice."
+              ],
+              [
+                "Python",
+                "Primary language for all my robotics and ML work. All the ROS2 nodes in this design (E-stop, voice bridge, RAG router) would be written in Python."
+              ],
+              [
+                "Whisper / faster-whisper",
+                "Used for a personal transcription project. Hit the same GPU latency issue that motivated switching to CTranslate2 — the standard Whisper package is noticeably slower even on the same hardware."
+              ],
+              [
+                "LangChain + FAISS",
+                "Built a RAG Q&A system over PDFs in a class project. The architecture here is the same pattern — retriever + LLM + prompt template — just with Qdrant instead of FAISS and a local model instead of OpenAI."
+              ],
+              [
+                "PyTorch",
+                "Used for training a small CNN for gesture classification. Also tried INT8 quantization to run inference on a Raspberry Pi 4, which gave me a practical feel for the memory/speed tradeoffs that come up with the Jetson LLM deployment."
+              ],
+              [
+                "OpenCV",
+                "Used for camera calibration and basic object detection in a lab. Relevant to the depth camera pipeline here."
+              ],
+              [
+                "Gazebo",
+                "Used for simulating TurtleBot3 with Nav2 before testing on hardware. Good for validating costmap configs without risking the physical robot."
+              ],
+              [
+                "FastAPI",
+                "Used for a small REST API side project. Would use it for the local server here — lightweight, fast to set up, and easy to add endpoints for knowledge base sync and fleet status."
+              ],
+            ].map(([tool, desc], i) => (
+              <tr key={tool} style={{ background: i % 2 === 0 ? "#fff" : "#fafafa", borderBottom: "1px solid #e5e5e5" }}>
+                <td style={{ padding: "8px 12px", fontFamily: "monospace", fontSize: 12, color: "#333", verticalAlign: "top", whiteSpace: "nowrap" }}>{tool}</td>
+                <td style={{ padding: "8px 12px", color: "#444", lineHeight: 1.65 }}>{desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
       {/* Footer */}
       <div style={{ borderTop: "1px solid #ddd", paddingTop: 16, fontSize: 12, color: "#888" }}>
         Siddartha Reddy Chinthala &nbsp;·&nbsp; Stokes Robotics 2026 Summer Intern Assessment &nbsp;·&nbsp; Unitree G1 EDU · ROS2 Humble · Jetson Orin NX
